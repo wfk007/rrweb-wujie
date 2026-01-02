@@ -10304,6 +10304,9 @@ function getUntaintedMethod(key, instance, method) {
   untaintedMethodCache[cacheKey] = untaintedMethod;
   return untaintedMethod.bind(instance);
 }
+function ownerDocument(n2) {
+  return getUntaintedAccessor("Node", n2, "ownerDocument");
+}
 function childNodes(n2) {
   return getUntaintedAccessor("Node", n2, "childNodes");
 }
@@ -10343,6 +10346,7 @@ function mutationObserverCtor() {
   return getUntaintedPrototype("MutationObserver").constructor;
 }
 const index = {
+  ownerDocument,
   childNodes,
   parentNode,
   parentElement,
@@ -10708,17 +10712,20 @@ function getRootShadowHost(n2) {
   return rootShadowHost;
 }
 function shadowHostInDom(n2) {
-  const doc = n2.ownerDocument;
+  // FIXME
+  // const doc = n2.ownerDocument;
+  const doc = index.ownerDocument(n2);
   if (!doc) return false;
   const shadowHost = getRootShadowHost(n2);
   return index.contains(doc, shadowHost);
 }
 function inDom(n2) {
-  const doc = n2.ownerDocument;
-  if (!doc) return false;
   // FIXME
-  // return index.contains(doc, n2) || shadowHostInDom(n2);
-  return doc.contains(n2) || shadowHostInDom(n2);
+  // const doc = n2.ownerDocument;
+  const doc = index.ownerDocument(n2);
+  if (!doc) return false;
+  // UNFIXME
+  return index.contains(doc, n2) || shadowHostInDom(n2);
 }
 const utils = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
